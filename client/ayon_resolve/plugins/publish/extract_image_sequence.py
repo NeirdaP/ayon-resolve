@@ -35,17 +35,19 @@ class ExtractImageSequence(publish.Extractor):
         image_dir = os.path.join(staging_dir, "image_sequence")
         os.makedirs(image_dir, exist_ok=True)
 
-        file_format = "j2c"
+        file_format = "exr"
         codecs = project.GetRenderCodecs(file_format)
         self.log.info(codecs)
-        codec = "KJP2K_DCI"
+        codec = "RGBFloat"
         project.SetCurrentRenderFormatAndCodec(file_format, codec)
         self.log.info(f"Rendering to {image_dir}")
 
         project.DeleteAllRenderJobs()
 
         render_settings = {
-            "TargetDir": image_dir
+            "TargetDir": image_dir, 
+            "MarkIn": instance.data.get("sourceStart"),
+            "MarkOut": instance.data.get("sourceEnd")
         }
         project.SetRenderSettings(render_settings)
 
@@ -73,7 +75,7 @@ class ExtractImageSequence(publish.Extractor):
         representations = instance.data.setdefault("representations", [])
         representations.append({
             "name": "frames",
-            "ext": "j2c",
+            "ext": "exr",
             "stagingDir": image_dir,
             "files": sorted(os.listdir(image_dir))
         })

@@ -1,6 +1,6 @@
 name = "resolve"
 title = "DaVinci Resolve"
-version = "0.5.3"
+version = "0.5.3+smks-1.0.0"
 app_host_name = "resolve"
 client_dir = "ayon_resolve"
 project_can_override_addon_version = True
