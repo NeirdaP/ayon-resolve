@@ -37,7 +37,7 @@ class ExtractImageSequence(publish.Extractor):
 
         file_format = "exr"
         codecs = project.GetRenderCodecs(file_format)
-        self.log.info(codecs)
+        self.log.info(f"Available codecs : {codecs}")
         codec = "RGBFloat"
         project.SetCurrentRenderFormatAndCodec(file_format, codec)
         self.log.info(f"Rendering to {image_dir}")
@@ -52,7 +52,7 @@ class ExtractImageSequence(publish.Extractor):
         project.SetRenderSettings(render_settings)
 
         job_id = project.AddRenderJob()
-        self.log.info(f"job_id: {job_id}")
+        self.log.info(f"Job id: {job_id}")
         if not job_id:
             raise RuntimeError("Failed to create Resolve render job")
 
@@ -64,12 +64,12 @@ class ExtractImageSequence(publish.Extractor):
         self.log.info("Image sequence render complete")
 
         # Gather only filenames (no full paths)
-        files = sorted(
+        filenames = sorted(
             f for f in os.listdir(image_dir)
             if f.lower().endswith((".dpx", ".exr", ".tiff", ".jpg", ".j2c"))
         )
 
-        if not files:
+        if not filenames:
             raise RuntimeError(f"No frames found in {image_dir}")
 
         representations = instance.data.setdefault("representations", [])
@@ -77,10 +77,10 @@ class ExtractImageSequence(publish.Extractor):
             "name": "frames",
             "ext": "exr",
             "stagingDir": image_dir,
-            "files": sorted(os.listdir(image_dir))
+            "files": filenames
         })
 
 
         instance.data["representations"] = representations
 
-        self.log.info(f"Registered {len(files)} frames at {image_dir}")
+        self.log.info(f"Registered {len(filenames)} frames at {image_dir}")
